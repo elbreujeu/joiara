@@ -13,6 +13,7 @@ from app.core.deps import (
     get_request_info,
 )
 from app.core.errors import AppError
+from app.core.ratelimit import enforce_rate_limit
 from app.db.database import Database
 from app.schemas.character import CharacterIn, CharacterUpdateIn, DraftIn, ReportIn
 from app.services import characters as chars_service
@@ -93,6 +94,12 @@ async def upload_character_image(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    enforce_rate_limit(
+        request,
+        key=f"upload:{auth.user_id}",
+        limit=settings.upload_rate_limit_per_hour,
+        window_seconds=3600,
+    )
     upload = file or fileName
     if upload is None:
         raise AppError(422, "validation_error", "Invalid request", fields={"file": "File is required"})
@@ -247,7 +254,14 @@ async def create_report(
     auth: AuthContext = Depends(get_current_auth),
     session: AsyncSession = Depends(get_db),
     database: Database = Depends(get_database),
+    settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    enforce_rate_limit(
+        request,
+        key=f"report:{auth.user_id}",
+        limit=settings.report_rate_limit_per_hour,
+        window_seconds=3600,
+    )
     return await chars_service.create_report(
         session,
         database,

@@ -25,6 +25,7 @@ from app.services.economy import BillingResult
 from app.services.images import save_image_upload
 from app.services.llm import LLMCallError, LLMContext, LLMGateway
 from app.services.memory_reels import ensure_milestone_reel
+from app.services.moderation import check_moderation
 from app.services.prompts import (
     build_chat_messages,
     build_inner_thought_messages,
@@ -658,6 +659,7 @@ async def edit_message(
         raise _validation({"content": "Message cannot be empty"})
     if len(clean) > 4000:
         raise _validation({"content": "Message must be 4000 characters or fewer"})
+    check_moderation(clean, field="content")
     await chat_repo.update_message_fields(session, message_id, {"content": clean})
     await session.commit()
     await record_audit_event(
@@ -769,6 +771,7 @@ async def prepare_completion(
         raise _validation({"content": "Message cannot be empty"})
     if len(clean) > 4000:
         raise _validation({"content": "Message must be 4000 characters or fewer"})
+    check_moderation(clean, field="content")
 
     existing_req = await chat_repo.get_chat_request(session, chat_id, client_request_id)
     if existing_req:
@@ -1839,6 +1842,8 @@ def _validate_persona(values: dict[str, Any]) -> dict[str, Any]:
         errors["avatarUrl"] = "Avatar URL is too long"
     if errors:
         raise _validation(errors)
+    check_moderation(name, field="name")
+    check_moderation(about, field="about")
     return {
         "name": name,
         "age": age,
@@ -2155,6 +2160,7 @@ async def save_custom_memory(
         raise _validation(
             {"content": f"Custom Memory can contain at most {limit} characters"}
         )
+    check_moderation(clean, field="content")
     await chat_repo.upsert_custom_memory(
         session, chat_id=chat_id, user_id=user_id, content=clean
     )

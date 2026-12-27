@@ -20,6 +20,7 @@ from app.core.ratelimit import RateLimiter
 from app.core.request_info import (
     origin_check_middleware,
     request_context_middleware,
+    security_headers_middleware,
 )
 from app.db.database import Database
 from app.db.migrate import run_migrations
@@ -97,6 +98,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.middleware("http")(origin_check_middleware)
     app.middleware("http")(request_context_middleware)
+    app.middleware("http")(security_headers_middleware)
 
     app.add_exception_handler(AppError, app_error_handler)
     app.add_exception_handler(StarletteHTTPException, http_exception_handler)

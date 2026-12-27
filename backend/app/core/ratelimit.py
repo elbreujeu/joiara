@@ -31,3 +31,22 @@ class RateLimiter:
     def clear(self) -> None:
         with self._lock:
             self._hits.clear()
+
+
+def enforce_rate_limit(
+    request, *, key: str, limit: int, window_seconds: int
+) -> None:
+    """Raise a 429 AppError when the per-user/IP limit is exceeded."""
+    from app.core.errors import AppError
+
+    limiter: RateLimiter | None = getattr(request.app.state, "rate_limiter", None)
+    if limiter is None:
+        return
+    allowed, retry_after = limiter.hit(key, limit, window_seconds)
+    if not allowed:
+        raise AppError(
+            429,
+            "rate_limited",
+            "Too many requests. Please try again later.",
+            headers={"Retry-After": str(retry_after)},
+        )

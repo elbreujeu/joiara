@@ -1,0 +1,21 @@
+:80 {
+	root * /srv
+	encode zstd gzip
+
+	@api path /api/* /uploads/*
+	handle @api {
+		reverse_proxy backend:8000
+	}
+
+	handle {
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

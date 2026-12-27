@@ -70,6 +70,12 @@ class Settings(BaseSettings):
 
     trust_proxy_mode: str = "none"  # none | cloudflare | any
     extra_allowed_origins: str = ""
+    llm_rate_limit_per_5min: int = 120
+    upload_rate_limit_per_hour: int = 60
+    feedback_rate_limit_per_hour: int = 10
+    report_rate_limit_per_hour: int = 30
+    invite_redeem_rate_limit_per_hour: int = 20
+    max_request_body_bytes: int = 16 * 1024 * 1024
     new_user_red_gems: int = 100
     new_user_blue_gems: int = 0
     free_inspiration_per_day: int = 3

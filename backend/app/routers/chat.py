@@ -14,6 +14,7 @@ from app.core.deps import (
     get_request_info,
 )
 from app.core.errors import AppError
+from app.core.ratelimit import enforce_rate_limit
 from app.db.database import Database
 from app.schemas.chat import (
     ChatPatchIn,
@@ -34,6 +35,24 @@ from app.services import chat as chat_service
 from app.services.images import MAX_UPLOAD_BYTES
 
 router = APIRouter(tags=["chat"])
+
+
+def _check_llm_rate(request: Request, auth: AuthContext, settings: Settings) -> None:
+    enforce_rate_limit(
+        request,
+        key=f"llm:{auth.user_id}",
+        limit=settings.llm_rate_limit_per_5min,
+        window_seconds=300,
+    )
+
+
+def _check_upload_rate(request: Request, auth: AuthContext, settings: Settings) -> None:
+    enforce_rate_limit(
+        request,
+        key=f"upload:{auth.user_id}",
+        limit=settings.upload_rate_limit_per_hour,
+        window_seconds=3600,
+    )
 
 
 def _sse_response(generator) -> StreamingResponse:
@@ -211,6 +230,7 @@ async def send_message_stream(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> StreamingResponse:
+    _check_llm_rate(request, auth, settings)
     prepared = await chat_service.prepare_completion(
         session,
         database,
@@ -244,6 +264,7 @@ async def continue_stream(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> StreamingResponse:
+    _check_llm_rate(request, auth, settings)
     message = await chat_service.chat_repo.get_message(session, message_id)
     if not message or message["status"] == "deleted":
         raise AppError(404, "message_not_found", "Message not found")
@@ -285,6 +306,7 @@ async def retry_stream(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> StreamingResponse:
+    _check_llm_rate(request, auth, settings)
     prepared = await chat_service.prepare_retry(
         session,
         database,
@@ -316,6 +338,7 @@ async def regenerate_stream(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> StreamingResponse:
+    _check_llm_rate(request, auth, settings)
     prepared = await chat_service.prepare_regenerate(
         session,
         database,
@@ -346,6 +369,7 @@ async def inner_thought_stream(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> StreamingResponse:
+    _check_llm_rate(request, auth, settings)
     prepared = await chat_service.prepare_inner_thought(
         session,
         database,
@@ -411,6 +435,7 @@ async def inspiration(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    _check_llm_rate(request, auth, settings)
     return await chat_service.generate_inspiration(
         session,
         database,
@@ -608,6 +633,7 @@ async def upload_persona_image(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    _check_upload_rate(request, auth, settings)
     upload = file or fileName
     if upload is None:
         raise AppError(422, "validation_error", "Invalid request", fields={"file": "File is required"})

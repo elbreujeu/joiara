@@ -13,6 +13,7 @@ from app.core.deps import (
     get_request_info,
 )
 from app.core.errors import AppError
+from app.core.ratelimit import enforce_rate_limit
 from app.db.database import Database
 from app.schemas.engagement import (
     FeedbackIn,
@@ -48,7 +49,14 @@ async def redeem_invitation(
     auth: AuthContext = Depends(get_current_auth),
     session: AsyncSession = Depends(get_db),
     database: Database = Depends(get_database),
+    settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    enforce_rate_limit(
+        request,
+        key=f"invite_redeem:{auth.user_id}",
+        limit=settings.invite_redeem_rate_limit_per_hour,
+        window_seconds=3600,
+    )
     return await engagement_service.redeem_invitation(
         session,
         database,
@@ -202,6 +210,12 @@ async def upload_feedback_image(
     database: Database = Depends(get_database),
     settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    enforce_rate_limit(
+        request,
+        key=f"upload:{auth.user_id}",
+        limit=settings.upload_rate_limit_per_hour,
+        window_seconds=3600,
+    )
     upload = file or fileName
     if upload is None:
         raise AppError(422, "validation_error", "Invalid request", fields={"file": "File is required"})
@@ -230,7 +244,14 @@ async def submit_feedback(
     auth: AuthContext = Depends(get_current_auth),
     session: AsyncSession = Depends(get_db),
     database: Database = Depends(get_database),
+    settings: Settings = Depends(get_app_settings),
 ) -> dict:
+    enforce_rate_limit(
+        request,
+        key=f"feedback:{auth.user_id}",
+        limit=settings.feedback_rate_limit_per_hour,
+        window_seconds=3600,
+    )
     return await engagement_service.submit_feedback(
         session,
         database,
