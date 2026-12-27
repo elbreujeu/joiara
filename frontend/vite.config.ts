@@ -7,8 +7,8 @@ export default defineConfig({
     host: "0.0.0.0",
     port: 5173,
     proxy: {
-      "/api": { target: backendTarget, changeOrigin: true },
-      "/uploads": { target: backendTarget, changeOrigin: true },
+      "/api": { target: backendTarget, changeOrigin: false },
+      "/uploads": { target: backendTarget, changeOrigin: false },
     },
   },
   preview: {

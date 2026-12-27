@@ -81,6 +81,21 @@ class Settings(BaseSettings):
 
     # Derived helpers -----------------------------------------------------
     @property
+    def is_production(self) -> bool:
+        return self.env.strip().lower() in {"production", "prod"}
+
+    @property
+    def cors_origin_regex(self) -> str | None:
+        if self.is_production:
+            return None
+        # Developer convenience: Vite dev/preview on any localhost port and
+        # temporary cloudflared quick tunnels.
+        return (
+            r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$"
+            r"|^https://[a-z0-9-]+\.trycloudflare\.com$"
+        )
+
+    @property
     def llm_use_stub(self) -> bool:
         return self.llm_stub or not bool(self.llm_api_key)
 

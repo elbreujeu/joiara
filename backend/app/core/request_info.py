@@ -96,6 +96,47 @@ async def request_context_middleware(request: Request, call_next):
     return response
 
 
+def _hostname(value: str) -> str:
+    from urllib.parse import urlparse
+
+    text = value.strip()
+    if "://" not in text:
+        text = "http://" + text
+    try:
+        return (urlparse(text).hostname or "").lower()
+    except ValueError:
+        return ""
+
+
+def is_origin_allowed(origin: str, request: Request, settings: Settings) -> bool:
+    from urllib.parse import urlparse
+
+    if origin in settings.allowed_origins:
+        return True
+
+    parsed = urlparse(origin)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return False
+    origin_host = parsed.hostname.lower()
+
+    # Same host (any port/scheme): covers Vite proxy, cloudflared tunnels and
+    # reverse proxies where the public Host header matches the browser origin.
+    request_hosts = {
+        _hostname(request.headers.get("host", "")),
+        _hostname(request.headers.get("x-forwarded-host", "")),
+        _hostname(request.headers.get("cf-connecting-host", "")),
+    }
+    if origin_host in {h for h in request_hosts if h}:
+        return True
+
+    if not settings.is_production:
+        if origin_host in {"localhost", "127.0.0.1", "::1"}:
+            return True
+        if origin_host.endswith(".trycloudflare.com"):
+            return True
+    return False
+
+
 async def origin_check_middleware(request: Request, call_next):
     """CSRF defence for cookie auth: reject cross-origin state-changing requests.
 
@@ -115,6 +156,11 @@ async def origin_check_middleware(request: Request, call_next):
 
                     parsed = urlparse(referer)
                     origin = f"{parsed.scheme}://{parsed.netloc}"
-            if origin and origin not in settings.allowed_origins:
-                return error_response(403, "invalid_origin", "Origin not allowed")
+            if origin and not is_origin_allowed(origin, request, settings):
+                return error_response(
+                    403,
+                    "invalid_origin",
+                    "Origin not allowed. Add this origin to EXTRA_ALLOWED_ORIGINS "
+                    "in backend/.env (or set FRONTEND_URL) and restart the backend.",
+                )
     return await call_next(request)

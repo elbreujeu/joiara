@@ -8,7 +8,7 @@ from sqlalchemy import text
 from starlette.requests import Request as StarletteRequest
 
 from app.config import Settings
-from app.core.request_info import RequestInfo, extract_client_ip
+from app.core.request_info import RequestInfo, extract_client_ip, is_origin_allowed
 from app.db.migrate import run_migrations_sqlite
 from app.main import create_app
 from app.services.audit import record_audit_event
@@ -101,6 +101,46 @@ async def test_cors_headers(client: AsyncClient) -> None:
     assert resp.status_code == 200
     assert resp.headers["access-control-allow-origin"] == "http://localhost:5173"
     assert resp.headers["access-control-allow-credentials"] == "true"
+
+
+def test_localhost_any_port_allowed_in_dev(tmp_path: Path) -> None:
+    settings = make_settings(tmp_path, env="development")
+
+    def req(host: str) -> StarletteRequest:
+        return StarletteRequest(
+            {
+                "type": "http",
+                "method": "POST",
+                "path": "/api/v1/auth/email/request-code",
+                "headers": [(b"host", host.encode())],
+                "client": ("127.0.0.1", 1234),
+                "scheme": "http",
+                "query_string": b"",
+                "server": (host, 80),
+                "root_path": "",
+            }
+        )
+
+    assert is_origin_allowed("http://localhost:5174", req("localhost:8000"), settings)
+    assert is_origin_allowed("http://127.0.0.1:9999", req("localhost:8000"), settings)
+    assert is_origin_allowed("http://localhost:5173", req("localhost:8000"), settings)
+    # Same host as the request (reverse proxy / tunnel) is allowed.
+    assert is_origin_allowed("https://abc.trycloudflare.com", req("abc.trycloudflare.com"), settings)
+    assert not is_origin_allowed("https://evil.example", req("localhost:8000"), settings)
+
+    prod = make_settings(tmp_path, env="production")
+    assert not is_origin_allowed("http://localhost:9999", req("api.example.com"), prod)
+    assert is_origin_allowed("http://localhost:5173", req("api.example.com"), prod)
+
+
+async def test_origin_middleware_allows_localhost_any_port(client: AsyncClient) -> None:
+    # POST /health is not a route -> 405 means origin check passed.
+    resp = await client.post(
+        "/api/v1/health",
+        headers={"Origin": "http://localhost:9999", "Host": "localhost:8000"},
+    )
+    assert resp.status_code == 405
+    assert resp.json()["error"]["code"] == "method_not_allowed"
 
 
 def test_extract_client_ip_modes(tmp_path: Path) -> None:
