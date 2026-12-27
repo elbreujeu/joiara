@@ -24,6 +24,7 @@ from app.services.config_defaults import COMMON_CONFIG_DEFAULTS
 from app.services.economy import BillingResult
 from app.services.images import save_image_upload
 from app.services.llm import LLMCallError, LLMContext, LLMGateway
+from app.services.memory_reels import ensure_milestone_reel
 from app.services.prompts import (
     build_chat_messages,
     build_inner_thought_messages,
@@ -1273,6 +1274,9 @@ async def _finalize_stream_success(
             await daily_service.bump_task_progress(session, user_id, "round", 1)
             if new_level > old_level:
                 await daily_service.bump_task_progress(session, user_id, "level_up", new_level - old_level)
+            new_rounds = int(intimacy.get("round_count") or 0)
+            if new_rounds > 0 and new_rounds % 5 == 0:
+                await ensure_milestone_reel(session, prepared.chat, new_rounds)
         else:
             intimacy = await chat_repo.ensure_intimacy(session, chat_id)
         if prepared.chat_request_id:

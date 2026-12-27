@@ -5,6 +5,7 @@ import { appStore, logout } from "../../app/state";
 import { confirmDialog } from "../../ui/modal";
 import { createProfileLists } from "../characters/profile-lists";
 import { createDailyRewards } from "../economy/daily-rewards";
+import { createInvitationCard } from "../engagement/invitation-card";
 
 export function renderMePage(view: HTMLElement, router: Router): void {
   const user = appStore.getState().user;
@@ -60,9 +61,16 @@ export function renderMePage(view: HTMLElement, router: Router): void {
           : null,
       ),
       createDailyRewards(),
+      createInvitationCard(),
       h(
         "div",
         { class: "card list-card" },
+        h(
+          "a",
+          { class: "list-row", href: "/notifications", "data-link": "" },
+          h("span", null, "Notifications"),
+          h("span", { class: "chevron" }, "›"),
+        ),
         h(
           "a",
           { class: "list-row", href: "/my/paywall", "data-link": "" },

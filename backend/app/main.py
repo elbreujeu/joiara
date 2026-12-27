@@ -23,16 +23,19 @@ from app.core.request_info import (
 )
 from app.db.database import Database
 from app.db.migrate import run_migrations
+from app.routers import admin as admin_router
 from app.routers import auth as auth_router
 from app.routers import characters as characters_router
 from app.routers import chat as chat_router
 from app.routers import config as config_router
 from app.routers import economy as economy_router
+from app.routers import engagement as engagement_router
 from app.routers import health as health_router
 from app.routers import oauth as oauth_router
 from app.routers import users as users_router
 from app.services.characters_seed import seed_characters
 from app.services.config import seed_default_config
+from app.services.engagement_seed import seed_engagement
 from app.services.products_seed import seed_products
 
 
@@ -66,6 +69,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             await session.commit()
             await seed_characters(session, settings)
             await seed_products(session)
+            await seed_engagement(session)
 
         try:
             yield
@@ -118,6 +122,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(chat_router.router, prefix=prefix)
     app.include_router(economy_router.router, prefix=prefix)
     app.include_router(economy_router.webhook_router, prefix=prefix)
+    app.include_router(engagement_router.router, prefix=prefix)
+    app.include_router(admin_router.router, prefix=prefix)
 
     # Static uploads (created during lifespan; check_dir=False avoids import-time IO).
     settings.resolved_uploads_dir.mkdir(parents=True, exist_ok=True)

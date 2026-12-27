@@ -78,7 +78,11 @@ export function renderLoginPage(view: HTMLElement, _router: Router): void {
       h(
         "p",
         { class: "phase-note legal-note" },
-        "By continuing you agree to our Terms of Service and Privacy Policy.",
+        "By continuing you agree to our ",
+        h("a", { href: "/legal/terms", "data-link": "", class: "link-inline" }, "Terms of Service"),
+        " and ",
+        h("a", { href: "/legal/privacy", "data-link": "", class: "link-inline" }, "Privacy Policy"),
+        ".",
       ),
     ),
   );

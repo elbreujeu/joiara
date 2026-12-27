@@ -26,10 +26,22 @@ export function renderSettingsPage(view: HTMLElement, router: Router): void {
           h("span", { class: "chevron" }, "›"),
         ),
         h(
-          "div",
-          { class: "list-row" },
-          h("span", { class: "muted" }, "Notifications"),
-          h("span", { class: "badge" }, "Soon"),
+          "a",
+          { class: "list-row", href: "/my/settings/notifications", "data-link": "" },
+          h("span", null, "Notifications"),
+          h("span", { class: "chevron" }, "›"),
+        ),
+        h(
+          "a",
+          { class: "list-row", href: "/my/settings/feedback", "data-link": "" },
+          h("span", null, "Send feedback"),
+          h("span", { class: "chevron" }, "›"),
+        ),
+        h(
+          "a",
+          { class: "list-row", href: "/my/settings/about", "data-link": "" },
+          h("span", null, "About joiara"),
+          h("span", { class: "chevron" }, "›"),
         ),
         h(
           "div",
@@ -47,7 +59,7 @@ export function renderSettingsPage(view: HTMLElement, router: Router): void {
           "div",
           { class: "list-row" },
           h("span", { class: "muted" }, t("me.version")),
-          h("span", null, "v0.4.0"),
+          h("span", null, "v0.9.0"),
         ),
       ),
       h(
@@ -71,7 +83,7 @@ export function renderSettingsPage(view: HTMLElement, router: Router): void {
       h(
         "p",
         { class: "phase-note" },
-        "Notification settings, feedback and legal pages arrive in later phases.",
+        "joiara v0.9.0 · Stories that feel alive.",
       ),
     ),
   );

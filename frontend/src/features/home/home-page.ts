@@ -6,6 +6,7 @@ import {
   type ActivityCard,
   type CharacterItem,
 } from "../characters/characters-api";
+import { surveyAction, surveyCheck } from "../engagement/engagement-api";
 
 function characterCard(item: CharacterItem): HTMLElement {
   return h(
@@ -82,6 +83,7 @@ export function renderHomePage(view: HTMLElement): void {
   let loading = false;
   let errorText = "";
 
+  const surveySlot = h("div", { class: "survey-slot", hidden: true });
   const activityRow = h("div", { class: "activity-row", hidden: true });
   const listEl = h("div", { class: "feed-list" });
   const errorEl = h("div", { class: "form-message form-message--error", hidden: true, role: "alert" });
@@ -202,6 +204,7 @@ export function renderHomePage(view: HTMLElement): void {
           ),
         ),
       ),
+      surveySlot,
       activityRow,
       errorEl,
       listEl,
@@ -210,4 +213,55 @@ export function renderHomePage(view: HTMLElement): void {
   );
   loadMoreWrap.appendChild(loadMoreBtn);
   void load(true);
+  void checkSurvey();
+
+  async function checkSurvey() {
+    try {
+      const data = await surveyCheck();
+      if (!data.show || !data.invite || !data.surveyId) return;
+      const surveyId = data.surveyId;
+      surveySlot.hidden = false;
+      replaceContent(
+        surveySlot,
+        h(
+          "div",
+          { class: "survey-invite-card" },
+          h(
+            "div",
+            { class: "survey-invite-text" },
+            h("p", { class: "eyebrow" }, "Quick survey"),
+            h("strong", null, data.invite.title),
+            h("p", { class: "muted small" }, data.invite.description),
+          ),
+          h(
+            "div",
+            { class: "row-wrap" },
+            h(
+              "button",
+              {
+                type: "button",
+                class: "btn btn-ghost btn-small",
+                onclick: async () => {
+                  surveySlot.hidden = true;
+                  try {
+                    await surveyAction(surveyId, "dismiss");
+                  } catch {
+                    // ignore
+                  }
+                },
+              },
+              data.invite.declineText,
+            ),
+            h(
+              "a",
+              { class: "btn btn-primary btn-small", href: "/survey", "data-link": "" },
+              data.invite.acceptText,
+            ),
+          ),
+        ),
+      );
+    } catch {
+      // Survey is optional; ignore load errors.
+    }
+  }
 }

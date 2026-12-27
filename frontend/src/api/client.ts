@@ -182,7 +182,7 @@ export const api = {
   patch<T = unknown>(path: string, json?: unknown, options: Omit<ApiOptions, "method" | "json"> = {}) {
     return apiFetch<T>(path, { ...options, method: "PATCH", json });
   },
-  delete<T = unknown>(path: string, options: Omit<ApiOptions, "method" | "json"> = {}) {
+  delete<T = unknown>(path: string, options: Omit<ApiOptions, "method"> = {}) {
     return apiFetch<T>(path, { ...options, method: "DELETE" });
   },
 };

@@ -24,6 +24,19 @@ import { renderMessageSearchPage } from "../features/chat/message-search-page";
 import { renderPersonasPage, renderPersonaEditPage } from "../features/chat/personas-page";
 import { renderPaywallPage } from "../features/economy/paywall-page";
 import { renderMembershipPage } from "../features/economy/membership-page";
+import {
+  renderNotificationsPage,
+  renderNotificationDetailPage,
+} from "../features/engagement/notifications-page";
+import { renderNotificationSettingsPage } from "../features/engagement/notification-settings-page";
+import { renderSurveyPage } from "../features/engagement/survey-page";
+import {
+  renderMemoryReelsPage,
+  renderMemoryReelViewerPage,
+} from "../features/engagement/memory-reels-pages";
+import { renderFeedbackPage } from "../features/settings/feedback-page";
+import { renderAboutPage, renderLegalPage } from "../features/settings/about-legal-pages";
+import { renderAdminPage } from "../features/admin/admin-page";
 import { renderMePage } from "../features/me/me-page";
 import { renderSettingsPage } from "../features/settings/settings-page";
 import { renderAccountSettingsPage } from "../features/settings/account-settings-page";
@@ -203,6 +216,50 @@ export function initApp(root: HTMLElement): void {
       renderIntimacyPage(shell.main, router, ctx.params.chatId);
     }),
   );
+  router.add(
+    "/chat/conversations/:chatId/memory-reels",
+    withRoute(null, (ctx) => {
+      renderMemoryReelsPage(shell.main, router, ctx.params.chatId);
+    }),
+  );
+  router.add(
+    "/chat/memory-reels/:memoryReelId",
+    withRoute(null, (ctx) => {
+      renderMemoryReelViewerPage(shell.main, router, ctx.params.memoryReelId);
+    }),
+  );
+
+  // Engagement
+  router.add(
+    "/notifications",
+    withRoute(null, () => {
+      renderNotificationsPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/notifications/:recipientId",
+    withRoute(null, (ctx) => {
+      renderNotificationDetailPage(shell.main, router, ctx.params.recipientId);
+    }),
+  );
+  router.add(
+    "/survey",
+    withRoute(null, () => {
+      renderSurveyPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/legal/:page",
+    withRoute(null, (ctx) => {
+      renderLegalPage(shell.main, router, ctx.params.page);
+    }, { public: true }),
+  );
+  router.add(
+    "/admin",
+    withRoute(null, () => {
+      renderAdminPage(shell.main, router);
+    }, { public: true }),
+  );
 
   // Me, personas, settings
   router.add(
@@ -251,6 +308,24 @@ export function initApp(root: HTMLElement): void {
     "/my/settings/account",
     withRoute("me", () => {
       renderAccountSettingsPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/settings/notifications",
+    withRoute("me", () => {
+      renderNotificationSettingsPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/settings/feedback",
+    withRoute("me", () => {
+      renderFeedbackPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/settings/about",
+    withRoute("me", () => {
+      renderAboutPage(shell.main, router);
     }),
   );
   router.setNotFound(

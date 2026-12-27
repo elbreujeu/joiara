@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Any
@@ -88,3 +89,18 @@ async def get_current_auth(
 
 async def require_auth(auth: AuthContext = Depends(get_current_auth)) -> AuthContext:
     return auth
+
+
+async def require_admin(
+    request: Request,
+    settings: Settings = Depends(get_app_settings),
+) -> None:
+    token = request.headers.get("x-admin-token", "").strip()
+    if not token:
+        auth_header = request.headers.get("authorization", "")
+        if auth_header.lower().startswith("bearer "):
+            token = auth_header[7:].strip()
+    if not token:
+        raise AppError(401, "unauthorized", "Admin token required")
+    if not settings.admin_token or not hmac.compare_digest(token, settings.admin_token):
+        raise AppError(403, "invalid_admin_token", "Invalid admin token")

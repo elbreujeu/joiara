@@ -917,6 +917,12 @@ export function renderConversationPage(
         h("span", { class: "muted small" }, `Lv.${detail.stats.intimacyLevel} ›`),
       ),
       h(
+        "a",
+        { class: "option-row", href: `/chat/conversations/${chatId}/memory-reels`, "data-link": "", onclick: () => close() },
+        h("strong", null, "Memory reels"),
+        h("span", { class: "muted small" }, "Placeholder ›"),
+      ),
+      h(
         "button",
         {
           type: "button",
