@@ -24,10 +24,12 @@ from app.core.request_info import (
 from app.db.database import Database
 from app.db.migrate import run_migrations
 from app.routers import auth as auth_router
+from app.routers import characters as characters_router
 from app.routers import config as config_router
 from app.routers import health as health_router
 from app.routers import oauth as oauth_router
 from app.routers import users as users_router
+from app.services.characters_seed import seed_characters
 from app.services.config import seed_default_config
 
 
@@ -59,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         async with database.session_factory() as session:
             await seed_default_config(session)
             await session.commit()
+            await seed_characters(session, settings)
 
         try:
             yield
@@ -103,6 +106,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router.router, prefix=prefix)
     app.include_router(oauth_router.router, prefix=prefix)
     app.include_router(users_router.router, prefix=prefix)
+    app.include_router(characters_router.router_public, prefix=prefix)
+    app.include_router(characters_router.router_characters, prefix=prefix)
+    app.include_router(characters_router.router_me, prefix=prefix)
+    app.include_router(characters_router.router_reports, prefix=prefix)
 
     # Static uploads (created during lifespan; check_dir=False avoids import-time IO).
     settings.resolved_uploads_dir.mkdir(parents=True, exist_ok=True)

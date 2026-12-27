@@ -9,6 +9,12 @@ import { renderPasswordPage } from "../features/login/password-page";
 import { renderOAuthCallbackPage } from "../features/auth/oauth-callback-page";
 import { renderSetupProfilePage } from "../features/auth/setup-profile-page";
 import { renderHomePage } from "../features/home/home-page";
+import { renderSearchPage } from "../features/search/search-page";
+import { renderCharacterProfilePage } from "../features/characters/profile-page";
+import {
+  renderCharacterCreatePage,
+  renderCharacterEditPage,
+} from "../features/characters/create-edit-page";
 import { renderChatPage } from "../features/chat/chat-page";
 import { renderMePage } from "../features/me/me-page";
 import { renderSettingsPage } from "../features/settings/settings-page";
@@ -113,6 +119,40 @@ export function initApp(root: HTMLElement): void {
     "/home",
     withRoute("home", () => {
       renderHomePage(shell.main);
+    }),
+  );
+  router.add(
+    "/home/search",
+    withRoute("home", () => {
+      renderSearchPage(shell.main);
+    }),
+  );
+  router.add(
+    "/home/characters/:characterId",
+    withRoute("home", (ctx) => {
+      renderCharacterProfilePage(shell.main, router, ctx.params.characterId, {
+        backHref: "/home",
+      });
+    }),
+  );
+  router.add(
+    "/my/characters/:characterId",
+    withRoute("me", (ctx) => {
+      renderCharacterProfilePage(shell.main, router, ctx.params.characterId, {
+        backHref: "/my",
+      });
+    }),
+  );
+  router.add(
+    "/create",
+    withRoute("home", () => {
+      renderCharacterCreatePage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/create/characters/:characterId/edit",
+    withRoute("home", (ctx) => {
+      renderCharacterEditPage(shell.main, router, ctx.params.characterId);
     }),
   );
   router.add(

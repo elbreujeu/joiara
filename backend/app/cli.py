@@ -6,6 +6,7 @@ import asyncio
 from app.config import get_settings
 from app.db.database import Database
 from app.db.migrate import run_migrations
+from app.services.characters_seed import seed_characters
 from app.services.config import seed_default_config
 
 
@@ -24,7 +25,8 @@ async def _init_database(seed: bool = True) -> None:
             async with database.session_factory() as session:
                 await seed_default_config(session)
                 await session.commit()
-            print("Seeded default config (idempotent).")
+                await seed_characters(session, settings)
+            print("Seeded default config and sample characters (idempotent).")
         finally:
             await database.dispose()
 

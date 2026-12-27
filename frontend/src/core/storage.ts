@@ -1,4 +1,5 @@
 const PREFIX = "joiara.";
+const memoryStore = new Map<string, string>();
 
 function storageAvailable(): boolean {
   try {
@@ -9,24 +10,29 @@ function storageAvailable(): boolean {
 }
 
 export function getItem(key: string): string | null {
-  if (!storageAvailable()) return null;
-  try {
-    return localStorage.getItem(PREFIX + key);
-  } catch {
-    return null;
+  if (storageAvailable()) {
+    try {
+      const value = localStorage.getItem(PREFIX + key);
+      if (value !== null) return value;
+    } catch {
+      // fall through to memory
+    }
   }
+  return memoryStore.get(PREFIX + key) ?? null;
 }
 
 export function setItem(key: string, value: string): void {
+  memoryStore.set(PREFIX + key, value);
   if (!storageAvailable()) return;
   try {
     localStorage.setItem(PREFIX + key, value);
   } catch {
-    // Storage may be full or blocked; non-fatal.
+    // Storage may be full or blocked; memory fallback still works this session.
   }
 }
 
 export function removeItem(key: string): void {
+  memoryStore.delete(PREFIX + key);
   if (!storageAvailable()) return;
   try {
     localStorage.removeItem(PREFIX + key);

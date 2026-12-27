@@ -176,6 +176,9 @@ export const api = {
   post<T = unknown>(path: string, json?: unknown, options: Omit<ApiOptions, "method" | "json"> = {}) {
     return apiFetch<T>(path, { ...options, method: "POST", json });
   },
+  put<T = unknown>(path: string, json?: unknown, options: Omit<ApiOptions, "method" | "json"> = {}) {
+    return apiFetch<T>(path, { ...options, method: "PUT", json });
+  },
   patch<T = unknown>(path: string, json?: unknown, options: Omit<ApiOptions, "method" | "json"> = {}) {
     return apiFetch<T>(path, { ...options, method: "PATCH", json });
   },

@@ -3,6 +3,7 @@ import { h, replaceContent } from "../../core/dom";
 import { t } from "../../core/i18n";
 import { appStore, logout } from "../../app/state";
 import { confirmDialog } from "../../ui/modal";
+import { createProfileLists } from "../characters/profile-lists";
 
 export function renderMePage(view: HTMLElement, router: Router): void {
   const user = appStore.getState().user;
@@ -83,12 +84,7 @@ export function renderMePage(view: HTMLElement, router: Router): void {
           h("span", null, user.membership.tier === "none" ? "Free" : user.membership.tier),
         ),
       ),
-      h(
-        "div",
-        { class: "card card--soft" },
-        h("h2", { class: "section-title" }, "My characters"),
-        h("p", { class: "muted small" }, "Create a character to see them here."),
-      ),
+      createProfileLists(),
       h(
         "button",
         {

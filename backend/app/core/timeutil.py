@@ -17,8 +17,13 @@ def iso(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
-def iso_after(*, seconds: int = 0, days: int = 0, minutes: int = 0) -> str:
-    return iso(utcnow() + timedelta(seconds=seconds, days=days, minutes=minutes))
+def iso_after(
+    *, seconds: int = 0, days: int = 0, minutes: int = 0, hours: int = 0
+) -> str:
+    return iso(
+        utcnow()
+        + timedelta(seconds=seconds, days=days, minutes=minutes, hours=hours)
+    )
 
 
 def parse_iso(value: str) -> datetime:

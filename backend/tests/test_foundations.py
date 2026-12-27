@@ -178,8 +178,9 @@ async def test_seed_is_idempotent_and_does_not_overwrite(settings: Settings) -> 
     async with application.router.lifespan_context(application):
         database = application.state.database
         async with database.session_factory() as session:
-            result = await session.execute(text("SELECT COUNT(*) FROM app_config"))
-            assert result.scalar_one() == 2
+            result = await session.execute(text("SELECT key FROM app_config"))
+            keys = {row[0] for row in result.fetchall()}
+            assert {"startup", "common_config"} <= keys
             await set_config_value(
                 session,
                 "startup",
