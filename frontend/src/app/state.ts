@@ -1,6 +1,6 @@
 import { api, ApiError } from "../api/client";
 import { createStore } from "../core/store";
-import type { CommonConfig, StartupStatus, UserSnapshot } from "./types";
+import type { CommonConfig, LoginResponse, StartupStatus, UserSnapshot } from "./types";
 
 export type BootStatus = "loading" | "ready" | "error";
 
@@ -26,8 +26,8 @@ export function isStartupGateActive(state: AppState): boolean {
 }
 
 /**
- * Non-HttpOnly hint cookie set alongside the HttpOnly session cookie on login
- * (Phase 1). Lets the app skip the /me probe (and a noisy 401) while signed out.
+ * Non-HttpOnly hint cookie set alongside the HttpOnly session cookie on login.
+ * Lets the app skip the /me probe (and a noisy 401) while signed out.
  */
 export function hasSessionHint(): boolean {
   if (typeof document === "undefined") return false;
@@ -35,6 +35,44 @@ export function hasSessionHint(): boolean {
     .split(";")
     .map((part) => part.trim())
     .some((part) => part.startsWith("joiara_session_hint="));
+}
+
+export function clearSessionHintCookie(): void {
+  if (typeof document === "undefined") return;
+  document.cookie = "joiara_session_hint=; Max-Age=0; path=/; SameSite=Lax";
+}
+
+export function setUser(user: UserSnapshot): void {
+  appStore.setState({ user });
+}
+
+export function acceptLoginResult(result: LoginResponse): UserSnapshot {
+  setUser(result.user);
+  return result.user;
+}
+
+export async function refreshMe(): Promise<UserSnapshot | null> {
+  try {
+    const user = await api.get<UserSnapshot>("/me");
+    setUser(user);
+    return user;
+  } catch (error) {
+    if (error instanceof ApiError && error.isUnauthorized) {
+      clearSessionHintCookie();
+      appStore.setState({ user: null });
+      return null;
+    }
+    throw error;
+  }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await api.post("/auth/logout");
+  } finally {
+    clearSessionHintCookie();
+    appStore.setState({ user: null });
+  }
 }
 
 export async function bootApp(): Promise<void> {
@@ -52,6 +90,7 @@ export async function bootApp(): Promise<void> {
         user = await api.get<UserSnapshot>("/me");
       } catch (error) {
         if (error instanceof ApiError && error.isUnauthorized) {
+          clearSessionHintCookie();
           user = null;
         } else {
           throw error;

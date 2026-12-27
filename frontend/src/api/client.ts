@@ -9,6 +9,7 @@ export class ApiError extends Error {
   readonly code: string;
   readonly fields?: ApiErrorFields;
   readonly requestId?: string;
+  readonly data?: Record<string, unknown>;
 
   constructor(
     status: number,
@@ -16,6 +17,7 @@ export class ApiError extends Error {
     message: string,
     fields?: ApiErrorFields,
     requestId?: string,
+    data?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "ApiError";
@@ -23,6 +25,7 @@ export class ApiError extends Error {
     this.code = code;
     this.fields = fields;
     this.requestId = requestId;
+    this.data = data;
     Object.setPrototypeOf(this, ApiError.prototype);
   }
 
@@ -36,6 +39,7 @@ interface ErrorEnvelope {
     code?: unknown;
     message?: unknown;
     fields?: unknown;
+    data?: unknown;
   };
 }
 
@@ -52,7 +56,11 @@ export function apiErrorFromPayload(
     err?.fields && typeof err.fields === "object"
       ? (err.fields as ApiErrorFields)
       : undefined;
-  return new ApiError(status, code, message, fields, requestId);
+  const data =
+    err?.data && typeof err.data === "object"
+      ? (err.data as Record<string, unknown>)
+      : undefined;
+  return new ApiError(status, code, message, fields, requestId, data);
 }
 
 function createRequestId(): string {

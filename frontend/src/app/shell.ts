@@ -45,7 +45,6 @@ export function createShell(mount: HTMLElement): Shell {
       { class: "brand" },
       h("span", { class: "brand-orb brand-orb--small" }, "j"),
       h("span", { class: "brand-word" }, t("app.name")),
-      h("span", { class: "badge badge--phase" }, t("common.phase")),
     ),
     h("span", { class: "header-spark", "aria-hidden": "true" }, "✦"),
   );

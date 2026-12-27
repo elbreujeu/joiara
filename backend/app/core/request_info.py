@@ -11,6 +11,7 @@ from fastapi import Request, Response
 
 from app.config import Settings
 from app.core.errors import error_response
+from app.core.timeutil import utcnow_iso
 
 logger = logging.getLogger("joiara.request")
 
@@ -18,10 +19,6 @@ HEADER_REQUEST_ID = "x-request-id"
 HEADER_CUID = "x-client-cuid"
 HEADER_LANGUAGE = "x-client-language"
 HEADER_TIMEZONE = "x-client-timezone"
-
-
-def utcnow_iso() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
 @dataclass(frozen=True)

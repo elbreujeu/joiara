@@ -34,18 +34,67 @@ export interface CommonConfig {
   auth?: { password: boolean; oauthProviders: string[] };
 }
 
-/** Placeholder shape; full AuthUser snapshot lands in Phase 1. */
+export interface UserFreeEntitlements {
+  inspirationFreeRemaining: number;
+  inspirationFreeTotal: number;
+  innerThoughtFreeRemaining: number;
+  innerThoughtFreeTotal: number;
+  memoryReelFreeRemaining: number;
+  memoryReelFreeTotal: number;
+  regenerateFreeRemaining: number;
+  regenerateFreeTotal: number;
+}
+
+export interface UserMembershipSnapshot {
+  tier: "none" | "plus" | "ultra" | "expired";
+  provider: string;
+  billingCycle: string;
+  lastTier: string;
+  lastBillingCycle: string;
+  expireTime: number;
+  autoRenew: boolean;
+  pendingChange: unknown;
+}
+
+export interface UserPushPreferences {
+  productUpdates: boolean;
+  eventsPromotions: boolean;
+  announcements: boolean;
+}
+
 export interface UserSnapshot {
   uid: number;
   name: string;
-  email: string;
   avatar: string;
+  gender: string;
+  age: string;
+  introduction: string;
   language: string;
+  loginProvider: string;
+  email: string;
   profileSetupRequired: boolean;
+  gems: number;
   redGems: number;
   blueGems: number;
+  dailyCheckin: unknown;
+  dailyTask: unknown;
+  freeAsset: number;
+  freeEntitlements: UserFreeEntitlements;
+  firstPurchaseOfferCountdownSeconds: number;
+  membership: UserMembershipSnapshot;
+  pushPreferences: UserPushPreferences;
+  deleted: boolean;
+  role: string;
+  hasPassword: boolean;
+  createdAt: string;
 }
 
-export interface ApiAuthState {
-  user: UserSnapshot | null;
+export interface LoginResponse {
+  user: UserSnapshot;
+  isNewUser: boolean;
+}
+
+export interface RequestCodeResponse {
+  success: boolean;
+  devCode?: string;
 }

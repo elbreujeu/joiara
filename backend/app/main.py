@@ -23,8 +23,10 @@ from app.core.request_info import (
 )
 from app.db.database import Database
 from app.db.migrate import run_migrations
+from app.routers import auth as auth_router
 from app.routers import config as config_router
 from app.routers import health as health_router
+from app.routers import oauth as oauth_router
 from app.routers import users as users_router
 from app.services.config import seed_default_config
 
@@ -98,6 +100,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     prefix = "/api/v1"
     app.include_router(health_router.router, prefix=prefix)
     app.include_router(config_router.router, prefix=prefix)
+    app.include_router(auth_router.router, prefix=prefix)
+    app.include_router(oauth_router.router, prefix=prefix)
     app.include_router(users_router.router, prefix=prefix)
 
     # Static uploads (created during lifespan; check_dir=False avoids import-time IO).

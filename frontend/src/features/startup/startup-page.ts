@@ -52,7 +52,11 @@ export function renderStartupPage(view: HTMLElement, router: Router): void {
     return;
   }
 
-  // Normal startup: Phase 0 has no auth endpoints yet, so land on the login
-  // placeholder. Phase 1 will route logged-in users straight to /home.
-  router.navigate(user ? "/home" : "/login", { replace: true });
+  if (user) {
+    router.navigate(user.profileSetupRequired ? "/setup-profile" : "/home", {
+      replace: true,
+    });
+  } else {
+    router.navigate("/login", { replace: true });
+  }
 }

@@ -59,7 +59,8 @@ class Settings(BaseSettings):
     llm_base_url: str = "https://api.deepseek.com"
     llm_api_key: str = ""
     llm_model: str = "deepseek-flash"
-    llm_stub: bool = True
+    llm_stub: bool = False
+    llm_timeout_seconds: float = 120.0
 
     stripe_secret_key: str = ""
     stripe_publishable_key: str = ""
@@ -68,13 +69,21 @@ class Settings(BaseSettings):
     admin_token: str = "dev-admin-token-change-me"
 
     trust_proxy_mode: str = "none"  # none | cloudflare | any
+    extra_allowed_origins: str = ""
     new_user_red_gems: int = 100
     new_user_blue_gems: int = 0
     free_inspiration_per_day: int = 3
     free_inner_thought_per_day: int = 3
     free_memory_reel_per_day: int = 0
+    free_regenerate_per_day: int = 3
+    session_cookie_name: str = "session"
+    session_hint_cookie_name: str = "joiara_session_hint"
 
     # Derived helpers -----------------------------------------------------
+    @property
+    def llm_use_stub(self) -> bool:
+        return self.llm_stub or not bool(self.llm_api_key)
+
     @property
     def resolved_data_dir(self) -> Path:
         return self.data_dir
@@ -160,9 +169,15 @@ class Settings(BaseSettings):
             self.public_base_url_clean,
             "http://localhost:5173",
             "http://127.0.0.1:5173",
+            "http://localhost:4173",
+            "http://127.0.0.1:4173",
             "http://localhost:8000",
             "http://127.0.0.1:8000",
         }
+        for extra in self.extra_allowed_origins.split(","):
+            extra = extra.strip().rstrip("/")
+            if extra:
+                origins.add(extra)
         return sorted(o for o in origins if o)
 
 

@@ -19,6 +19,7 @@ def make_settings(tmp_path: Path, **overrides) -> Settings:
         "uploads_dir": tmp_path / "data" / "uploads",
         "requests_dir": tmp_path / "data" / "requests",
         "dev_show_otp": True,
+        "otp_resend_cooldown_seconds": 0,
         "trust_proxy_mode": "none",
         "google_client_id": "",
         "google_client_secret": "",

@@ -13,7 +13,7 @@ export function renderChatPage(view: HTMLElement): void {
         { class: "empty-state card" },
         h("div", { class: "empty-orb" }, "✦"),
         h("h2", null, t("chat.title")),
-        h("p", { class: "muted" }, t("chat.phase0")),
+        h("p", { class: "muted" }, "Start a chat from a character profile to see your conversations here."),
       ),
     ),
   );

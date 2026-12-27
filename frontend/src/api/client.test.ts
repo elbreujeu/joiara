@@ -92,6 +92,27 @@ describe("apiFetch", () => {
     });
   });
 
+  it("exposes structured error data (e.g. login conflict)", async () => {
+    globalThis.fetch = vi.fn(async () =>
+      jsonResponse(
+        {
+          error: {
+            code: "login_method_conflict",
+            message: "This email is linked to google sign-in.",
+            data: { email: "a@b.co", lastLoginMethod: "google" },
+          },
+        },
+        { status: 409 },
+      ),
+    ) as unknown as typeof fetch;
+
+    await expect(apiFetch("/x")).rejects.toMatchObject({
+      status: 409,
+      code: "login_method_conflict",
+      data: { email: "a@b.co", lastLoginMethod: "google" },
+    });
+  });
+
   it("handles non-JSON HTTP errors", async () => {
     globalThis.fetch = vi.fn(async () => new Response("boom", { status: 500 })) as unknown as typeof fetch;
     await expect(api.get("/x")).rejects.toMatchObject({

@@ -18,7 +18,7 @@ export function renderHomePage(view: HTMLElement): void {
         h("div", { class: "hero-card-glow", "aria-hidden": "true" }),
         h("p", { class: "eyebrow" }, t("home.greeting")),
         h("h1", { class: "home-title" }, t("app.tagline")),
-        h("p", { class: "muted" }, t("home.phase0")),
+        h("p", { class: "muted" }, "Discover characters, start a story, or create someone new."),
       ),
       h(
         "div",
@@ -54,7 +54,7 @@ export function renderHomePage(view: HTMLElement): void {
           "div",
           { class: "stack stack--sm" },
           h("div", { class: "card-row" }, h("span", { class: "muted" }, "Startup languages"), h("span", null, (startup?.supportedLanguages ?? []).join(", "))),
-          h("div", { class: "card-row" }, h("span", { class: "muted" }, "Build"), h("span", null, "Phase 0 · 0.1.0")),
+          h("div", { class: "card-row" }, h("span", { class: "muted" }, "Build"), h("span", null, "v0.4.0")),
         ),
       ),
     ),

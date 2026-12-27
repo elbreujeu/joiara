@@ -141,7 +141,8 @@ def test_extract_client_ip_modes(tmp_path: Path) -> None:
 def test_migrations_idempotent(tmp_path: Path) -> None:
     db_path = tmp_path / "db.sqlite"
     first = run_migrations_sqlite(db_path)
-    assert first == ["0001_schema.sql"]
+    assert first[0] == "0001_schema.sql"
+    assert "0002_auth_account.sql" in first
     second = run_migrations_sqlite(db_path)
     assert second == []
 
@@ -155,11 +156,19 @@ def test_migrations_idempotent(tmp_path: Path) -> None:
                 "SELECT name FROM sqlite_master WHERE type='table'"
             ).fetchall()
         }
-        assert {"schema_migrations", "app_config", "audit_events"} <= tables
+        assert {
+            "schema_migrations",
+            "app_config",
+            "audit_events",
+            "users",
+            "sessions",
+            "email_otps",
+        } <= tables
         names = [
             row[0] for row in conn.execute("SELECT name FROM schema_migrations").fetchall()
         ]
-        assert names == ["0001_schema.sql"]
+        assert names[0] == "0001_schema.sql"
+        assert "0002_auth_account.sql" in names
     finally:
         conn.close()
 

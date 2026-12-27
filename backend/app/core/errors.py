@@ -17,6 +17,7 @@ class AppError(Exception):
         *,
         fields: dict[str, str] | None = None,
         headers: dict[str, str] | None = None,
+        data: dict[str, Any] | None = None,
     ) -> None:
         super().__init__(message)
         self.status_code = status_code
@@ -24,6 +25,7 @@ class AppError(Exception):
         self.message = message
         self.fields = fields
         self.headers = headers
+        self.data = data
 
 
 def error_payload(
@@ -31,10 +33,13 @@ def error_payload(
     message: str,
     *,
     fields: dict[str, Any] | None = None,
+    data: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     error: dict[str, Any] = {"code": code, "message": message}
     if fields:
         error["fields"] = fields
+    if data:
+        error["data"] = data
     return {"error": error}
 
 
@@ -45,10 +50,11 @@ def error_response(
     *,
     fields: dict[str, Any] | None = None,
     headers: dict[str, str] | None = None,
+    data: dict[str, Any] | None = None,
 ) -> JSONResponse:
     return JSONResponse(
         status_code=status_code,
-        content=error_payload(code, message, fields=fields),
+        content=error_payload(code, message, fields=fields, data=data),
         headers=headers,
     )
 
@@ -60,6 +66,7 @@ async def app_error_handler(_request: Request, exc: AppError) -> JSONResponse:
         exc.message,
         fields=exc.fields,
         headers=exc.headers,
+        data=exc.data,
     )
 
 
