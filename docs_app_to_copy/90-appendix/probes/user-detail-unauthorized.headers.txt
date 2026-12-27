@@ -1,0 +1,11 @@
+HTTP/2 200 
+date: Sun, 27 Dec 2026 17:47:07 GMT
+content-type: application/json; charset=utf-8
+content-length: 48
+request-id: 4c5e2d66d65adc2e:419e58878c9fe2cf:4c5e2d66d65adc2e:1
+vary: Origin
+strict-transport-security: max-age=15724800; includeSubDomains
+server: cloudflare
+cf-cache-status: DYNAMIC
+cf-ray: a70a26083facd473-CDG
+
