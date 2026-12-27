@@ -13,6 +13,7 @@ from app.core.timeutil import today_utc, utcnow_iso
 from app.db.database import Database
 from app.repositories import sessions as sessions_repo
 from app.repositories import users as users_repo
+from app.services import daily as daily_service
 from app.services.audit import record_audit_event
 from app.services.images import save_image_upload
 
@@ -96,6 +97,9 @@ async def build_user_snapshot(
     }
 
     red_gems = int(wallet["red_gems"])
+    daily_checkin = await daily_service.build_daily_checkin(session, settings, user_id)
+    daily_task = await daily_service.build_daily_tasks(session, user_id)
+    await session.commit()
     return {
         "uid": user["id"],
         "name": user["name"],
@@ -110,8 +114,8 @@ async def build_user_snapshot(
         "gems": red_gems,
         "redGems": red_gems,
         "blueGems": int(wallet["blue_gems"]),
-        "dailyCheckin": None,
-        "dailyTask": None,
+        "dailyCheckin": daily_checkin,
+        "dailyTask": daily_task,
         "freeAsset": 0,
         "freeEntitlements": {
             "inspirationFreeRemaining": int(ent["inspiration_free_remaining"]),

@@ -22,6 +22,8 @@ import { renderCustomMemoryPage } from "../features/chat/custom-memory-page";
 import { renderIntimacyPage } from "../features/chat/intimacy-page";
 import { renderMessageSearchPage } from "../features/chat/message-search-page";
 import { renderPersonasPage, renderPersonaEditPage } from "../features/chat/personas-page";
+import { renderPaywallPage } from "../features/economy/paywall-page";
+import { renderMembershipPage } from "../features/economy/membership-page";
 import { renderMePage } from "../features/me/me-page";
 import { renderSettingsPage } from "../features/settings/settings-page";
 import { renderAccountSettingsPage } from "../features/settings/account-settings-page";
@@ -207,6 +209,18 @@ export function initApp(root: HTMLElement): void {
     "/my",
     withRoute("me", () => {
       renderMePage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/paywall",
+    withRoute("me", () => {
+      renderPaywallPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/membership",
+    withRoute("me", () => {
+      renderMembershipPage(shell.main, router);
     }),
   );
   router.add(

@@ -62,6 +62,40 @@ export interface UserPushPreferences {
   announcements: boolean;
 }
 
+export interface DailyCheckinReward {
+  day: number;
+  amount: number;
+  claimed: boolean;
+}
+
+export interface DailyCheckinState {
+  todayClaimed: boolean;
+  canClaim: boolean;
+  currentDay: number;
+  nextClaimDay: number;
+  autoShow: boolean;
+  nextReward: number;
+  rewardMultiplier: number;
+  blueExpireDays: number;
+  serverUtcDay: string;
+  rewards: DailyCheckinReward[];
+}
+
+export interface DailyTaskItem {
+  taskId: string;
+  metric: string;
+  progress: number;
+  target: number;
+  rewardSapphire: number;
+  status: string;
+  jumpTarget: string;
+}
+
+export interface DailyTaskState {
+  redDot: boolean;
+  tasks: DailyTaskItem[];
+}
+
 export interface UserSnapshot {
   uid: number;
   name: string;
@@ -76,8 +110,8 @@ export interface UserSnapshot {
   gems: number;
   redGems: number;
   blueGems: number;
-  dailyCheckin: unknown;
-  dailyTask: unknown;
+  dailyCheckin: DailyCheckinState | null;
+  dailyTask: DailyTaskState | null;
   freeAsset: number;
   freeEntitlements: UserFreeEntitlements;
   firstPurchaseOfferCountdownSeconds: number;

@@ -8,6 +8,7 @@ from app.db.database import Database
 from app.db.migrate import run_migrations
 from app.services.characters_seed import seed_characters
 from app.services.config import seed_default_config
+from app.services.products_seed import seed_products
 
 
 async def _init_database(seed: bool = True) -> None:
@@ -26,7 +27,8 @@ async def _init_database(seed: bool = True) -> None:
                 await seed_default_config(session)
                 await session.commit()
                 await seed_characters(session, settings)
-            print("Seeded default config and sample characters (idempotent).")
+                await seed_products(session)
+            print("Seeded default config, sample characters and products (idempotent).")
         finally:
             await database.dispose()
 

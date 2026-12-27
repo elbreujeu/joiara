@@ -16,6 +16,7 @@ from app.db.database import Database
 from app.repositories import characters as chars_repo
 from app.repositories import chat as chat_repo
 from app.repositories.config import get_config_value
+from app.services import daily as daily_service
 from app.services import economy
 from app.services.audit import record_audit_event
 from app.services.characters import resolve_media_url
@@ -1265,7 +1266,13 @@ async def _finalize_stream_success(
             session, chat_id, {"last_message_at": now, "updated_at": now}
         )
         if prepared.kind in {"completion", "retry"}:
+            before_intimacy = await chat_repo.ensure_intimacy(session, chat_id)
+            old_level = chat_repo.level_for_rounds(int(before_intimacy.get("round_count") or 0))
             intimacy = await chat_repo.increment_round(session, chat_id, now)
+            new_level = chat_repo.level_for_rounds(int(intimacy.get("round_count") or 0))
+            await daily_service.bump_task_progress(session, user_id, "round", 1)
+            if new_level > old_level:
+                await daily_service.bump_task_progress(session, user_id, "level_up", new_level - old_level)
         else:
             intimacy = await chat_repo.ensure_intimacy(session, chat_id)
         if prepared.chat_request_id:
@@ -2276,6 +2283,7 @@ async def open_intimacy_gift(
         ref_type="chat",
         ref_id=str(chat_id),
     )
+    await daily_service.bump_task_progress(session, user_id, "gift_open", 1)
     await session.commit()
     await record_audit_event(
         database,

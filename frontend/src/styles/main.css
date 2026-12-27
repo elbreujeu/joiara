@@ -2510,3 +2510,233 @@ a.list-row:hover {
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+
+/* Phase 4 — daily rewards, paywall, membership ------------------------ */
+.daily-card {
+  gap: 10px;
+}
+
+.reward-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+}
+
+.reward-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 2px;
+  border-radius: 10px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.reward-cell strong {
+  color: var(--text-soft);
+  font-size: 0.78rem;
+}
+
+.reward-cell.is-next {
+  border-color: rgba(255, 184, 107, 0.55);
+  background: rgba(255, 184, 107, 0.08);
+}
+
+.reward-cell.is-claimed {
+  border-color: rgba(95, 211, 154, 0.35);
+  background: rgba(95, 211, 154, 0.08);
+  color: var(--text-soft);
+}
+
+.reward-check {
+  color: var(--ok);
+  font-size: 0.65rem;
+}
+
+.task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.task-row:last-child {
+  border-bottom: none;
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.task-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.progress-bar--thin {
+  height: 5px;
+}
+
+.red-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--danger);
+  box-shadow: 0 0 10px rgba(255, 94, 122, 0.65);
+}
+
+.paywall-links {
+  margin-top: -4px;
+}
+
+.wallet-balance-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.wallet-balance-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wallet-big {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: var(--accent-2);
+}
+
+.wallet-balance-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.gem-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 13px;
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent), var(--surface);
+  border: 1px solid var(--border);
+}
+
+.gem-card.is-best {
+  border-color: rgba(255, 184, 107, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 184, 107, 0.15), 0 12px 30px rgba(0, 0, 0, 0.2);
+}
+
+.gem-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 18px;
+}
+
+.gem-visual {
+  font-size: 1.5rem;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.gem-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.gem-amount {
+  font-size: 0.8rem;
+  color: var(--text-soft);
+}
+
+.gem-bonus {
+  color: var(--ok);
+  font-weight: 650;
+}
+
+.gem-desc {
+  line-height: 1.35;
+  min-height: 2.2em;
+}
+
+.gem-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.gem-original {
+  text-decoration: line-through;
+}
+
+.gem-card .btn {
+  min-height: 38px;
+  font-size: 0.8rem;
+  padding: 0 8px;
+  margin-top: 4px;
+}
+
+/* Membership */
+.membership-current {
+  gap: 8px;
+}
+
+.membership-current-tier {
+  display: block;
+  font-size: 1.25rem;
+  margin-top: 2px;
+}
+
+.membership-current-meta {
+  line-height: 1.45;
+}
+
+.membership-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.membership-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex: none;
+}
+
+.membership-includes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-soft);
+}
