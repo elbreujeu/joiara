@@ -15,7 +15,13 @@ import {
   renderCharacterCreatePage,
   renderCharacterEditPage,
 } from "../features/characters/create-edit-page";
-import { renderChatPage } from "../features/chat/chat-page";
+import { renderChatListPage } from "../features/chat/chat-list-page";
+import { renderConversationPage } from "../features/chat/conversation-page";
+import { renderMemoryPage } from "../features/chat/memory-page";
+import { renderCustomMemoryPage } from "../features/chat/custom-memory-page";
+import { renderIntimacyPage } from "../features/chat/intimacy-page";
+import { renderMessageSearchPage } from "../features/chat/message-search-page";
+import { renderPersonasPage, renderPersonaEditPage } from "../features/chat/personas-page";
 import { renderMePage } from "../features/me/me-page";
 import { renderSettingsPage } from "../features/settings/settings-page";
 import { renderAccountSettingsPage } from "../features/settings/account-settings-page";
@@ -115,6 +121,8 @@ export function initApp(root: HTMLElement): void {
       renderSetupProfilePage(shell.main, router);
     }),
   );
+
+  // Home & characters
   router.add(
     "/home",
     withRoute("home", () => {
@@ -155,16 +163,68 @@ export function initApp(root: HTMLElement): void {
       renderCharacterEditPage(shell.main, router, ctx.params.characterId);
     }),
   );
+
+  // Chat
   router.add(
     "/chat",
     withRoute("chat", () => {
-      renderChatPage(shell.main);
+      renderChatListPage(shell.main, router);
     }),
   );
+  router.add(
+    "/chat/conversations/:chatId",
+    withRoute(null, (ctx) => {
+      renderConversationPage(shell.main, router, ctx.params.chatId);
+    }),
+  );
+  router.add(
+    "/chat/conversations/:chatId/search",
+    withRoute(null, (ctx) => {
+      renderMessageSearchPage(shell.main, router, ctx.params.chatId);
+    }),
+  );
+  router.add(
+    "/chat/conversations/:chatId/memory",
+    withRoute(null, (ctx) => {
+      renderMemoryPage(shell.main, router, ctx.params.chatId);
+    }),
+  );
+  router.add(
+    "/chat/conversations/:chatId/custom-memory",
+    withRoute(null, (ctx) => {
+      renderCustomMemoryPage(shell.main, router, ctx.params.chatId);
+    }),
+  );
+  router.add(
+    "/chat/conversations/:chatId/intimacy",
+    withRoute(null, (ctx) => {
+      renderIntimacyPage(shell.main, router, ctx.params.chatId);
+    }),
+  );
+
+  // Me, personas, settings
   router.add(
     "/my",
     withRoute("me", () => {
       renderMePage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/personas",
+    withRoute("me", () => {
+      renderPersonasPage(shell.main, router);
+    }),
+  );
+  router.add(
+    "/my/personas/new",
+    withRoute("me", () => {
+      renderPersonaEditPage(shell.main, router, null);
+    }),
+  );
+  router.add(
+    "/my/personas/:personaId/edit",
+    withRoute("me", (ctx) => {
+      renderPersonaEditPage(shell.main, router, ctx.params.personaId);
     }),
   );
   router.add(

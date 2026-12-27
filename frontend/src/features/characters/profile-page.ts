@@ -3,6 +3,7 @@ import { h, replaceContent } from "../../core/dom";
 import { fullErrorText, selectInput, textArea } from "../../ui/forms";
 import { confirmDialog, openModal } from "../../ui/modal";
 import { toast } from "../../ui/toast";
+import { startChat } from "../chat/chat-api";
 import {
   deleteCharacter,
   favoriteCharacter,
@@ -168,9 +169,17 @@ export function renderCharacterProfilePage(
       },
       detail.canStartConversation ? "Start chat" : "Unavailable",
     ) as HTMLButtonElement;
-    startChatBtn.addEventListener("click", () => {
-      // Phase 3 replaces this with POST /chats + navigation.
-      toast("Chat arrives in Phase 3.", "info");
+    startChatBtn.addEventListener("click", async () => {
+      startChatBtn.disabled = true;
+      startChatBtn.textContent = "Opening…";
+      try {
+        const chat = await startChat(detail.characterId, false);
+        router.navigate(`/chat/conversations/${chat.chatId}`);
+      } catch (error) {
+        toast(fullErrorText(error), "error");
+        startChatBtn.disabled = false;
+        startChatBtn.textContent = detail.canStartConversation ? "Start chat" : "Unavailable";
+      }
     });
 
     const ownerActions = detail.owner

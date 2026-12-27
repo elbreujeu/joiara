@@ -67,6 +67,12 @@ export function renderMePage(view: HTMLElement, router: Router): void {
         ),
         h(
           "a",
+          { class: "list-row", href: "/my/personas", "data-link": "" },
+          h("span", null, "Personas"),
+          h("span", { class: "chevron" }, "›"),
+        ),
+        h(
+          "a",
           { class: "list-row", href: "/my/settings", "data-link": "" },
           h("span", null, t("me.settings")),
           h("span", { class: "chevron" }, "›"),

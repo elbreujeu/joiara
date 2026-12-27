@@ -25,6 +25,7 @@ from app.db.database import Database
 from app.db.migrate import run_migrations
 from app.routers import auth as auth_router
 from app.routers import characters as characters_router
+from app.routers import chat as chat_router
 from app.routers import config as config_router
 from app.routers import health as health_router
 from app.routers import oauth as oauth_router
@@ -110,6 +111,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(characters_router.router_characters, prefix=prefix)
     app.include_router(characters_router.router_me, prefix=prefix)
     app.include_router(characters_router.router_reports, prefix=prefix)
+    app.include_router(chat_router.router, prefix=prefix)
 
     # Static uploads (created during lifespan; check_dir=False avoids import-time IO).
     settings.resolved_uploads_dir.mkdir(parents=True, exist_ok=True)

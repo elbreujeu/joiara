@@ -8,18 +8,19 @@ Rewrite of the app documented in `docs_app_to_copy/` as:
 
 Full plan and confirmed decisions: [`PLAN.md`](PLAN.md).
 
-## Current status: Phase 0 — Foundations
+## Current status: Phases 0–3 complete
 
-Implemented:
+Implemented so far:
 
-- Backend skeleton: `/api/v1/health`, `/api/v1/startup`, `/api/v1/config`, plain error format, CORS, origin check, request-id + client-IP middleware, structured request logs.
-- SQLite baseline `backend/app/db/schema.sql` with migration runner (`schema_migrations`) and CLI seed (`python -m app.cli init-db`).
-- Audit service (`audit_events` table: event type, user/session id, IP, user agent, request id, method/path/status, CUID, locale/timezone, metadata, timestamp) + tests.
-- Rate limiter and security helpers ready for Phase 1 auth.
-- Frontend PWA skeleton: manifest + service worker + icons, dark mobile-first shell (Home / Chats / Me), router, reactive store, typed API client, POST-SSE stream parser, startup gate, boot flow, placeholder pages, i18n helper.
-- Tests: 12 backend (pytest), 31 frontend (vitest).
+- **Phase 0 — Foundations:** FastAPI app skeleton, SQLite `.sql` schema + migration runner, config seed, audit logging, request-id/client-IP/structured logs, PWA shell/offline cache, router, store, API client, POST-SSE parser, startup gate.
+- **Phase 1 — Auth & account:** email OTP (dev log + SMTP), password register/login/change/reset, Google/Apple OAuth start/callback (configure keys to enable), cookie sessions, profile setup/update, avatar upload, account deletion/anonymization, audit events with IP/UA/context, settings screens.
+- **Phase 2 — Home, search, characters:** paginated feed with 8 seeded sample characters + placeholder images, search with server `sid` sessions, character detail/create/edit/delete, drafts + autosave, image upload, favorites, my/favorites lists, reports, profile setup form.
+- **Phase 3 — Chat core + LLM:** chat lifecycle (start/list/detail/pin/mode/delete/reset), SSE streaming send/continue/retry/regenerate, inner thought, inspiration, message edit/delete/search/history, personas, memory config + custom memory, intimacy/gifts, wallet charging + free entitlements, and the LLM gateway.
+- **LLM logging:** every LLM call (chat/continue/retry/regenerate, inspiration, inner thought, stub or real, success/error/cancelled) saves raw request + raw response JSON to `data/requests/<user_id>/<request_id>/{request,response}.json` and metadata (user, chat/message, tokens in/out/reasoning, model, status, latency, IP/UA/cuid/locale, file paths) to `llm_requests`.
+- **Frontend PWA:** dark mobile-first UI covering auth, discover feed, search, character profile/editor, chat list, streaming conversation UI with Markdown rendering, inspiration panel, inner thought, regenerate/continue/retry, memory/custom memory pages, intimacy page, personas list/editor, Me/settings/account pages.
+- **Tests:** 41 backend (pytest), 42 frontend (vitest); typecheck + production build pass. Real DeepSeek calls verified via Chrome MCP E2E.
 
-`/api/v1/me` currently always answers `401 unauthorized`; auth endpoints land in Phase 1.
+Next phases: 4 (economy/paywall/Stripe), 5 (engagement/admin/surveys/memory reels), 6 (hardening/deployment).
 
 ## Run locally
 
@@ -55,7 +56,7 @@ cd frontend && npm test && npm run typecheck && npm run build
 
 Copy `backend/.env.example` to `backend/.env` and fill keys as needed. Every value has a safe dev default, so the app runs without any keys (dev OTP logs, stub LLM, mock Stripe in later phases).
 
-Useful env vars for Phase 0:
+Useful env vars:
 
 - `PUBLIC_BASE_URL`, `FRONTEND_URL`, `COOKIE_SECURE`
 - `TRUST_PROXY_MODE` — `none` | `cloudflare` | `any`
@@ -91,5 +92,8 @@ frontend/
 `data/` is gitignored and holds:
 
 - `data/joiara.db` — SQLite database
-- `data/uploads/` — uploaded media (local storage interface, swap to S3 later)
-- `data/requests/` — raw LLM request/response files (Phase 3)
+- `data/uploads/` — uploaded media (avatars, character images, personas, seeded placeholders)
+- `data/requests/<user_id>/<request_id>/` — raw LLM `request.json` + `response.json`
+
+LLM config in `backend/.env`: `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`, `LLM_STUB`
+(if `LLM_API_KEY` is empty the gateway automatically runs in stub mode and still logs).

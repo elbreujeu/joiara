@@ -46,6 +46,26 @@ export function setUser(user: UserSnapshot): void {
   appStore.setState({ user });
 }
 
+export function applyWallet(wallet: { gems?: number; redGems?: number; blueGems?: number }): void {
+  const user = appStore.getState().user;
+  if (!user) return;
+  const red = wallet.redGems ?? wallet.gems ?? user.redGems;
+  const gems = wallet.gems ?? wallet.redGems ?? user.gems;
+  const blue = wallet.blueGems ?? user.blueGems;
+  appStore.setState({ user: { ...user, gems, redGems: red, blueGems: blue } });
+}
+
+export function applyEntitlements(patch: Partial<UserSnapshot["freeEntitlements"]>): void {
+  const user = appStore.getState().user;
+  if (!user) return;
+  appStore.setState({
+    user: {
+      ...user,
+      freeEntitlements: { ...user.freeEntitlements, ...patch },
+    },
+  });
+}
+
 export function acceptLoginResult(result: LoginResponse): UserSnapshot {
   setUser(result.user);
   return result.user;
